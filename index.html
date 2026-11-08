@@ -228,6 +228,8 @@
     background: var(--dim); pointer-events: none;
   }
   #viewDlg .checklist { margin: 10px 0 0; }
+  .view-count { margin: 10px 0 0; font-weight: 600; }
+  .read a { color: var(--blue); overflow-wrap: anywhere; }
 
   /* ---------- Календарь месяца ---------- */
   .cal-row { margin-bottom: 12px; }
@@ -390,6 +392,8 @@
     <select data-id="cat" class="f-cat"></select>
   </div>
   <label class="check adv-only"><input type="checkbox" class="f-repeat"><span data-t="repeat"></span></label>
+  <label class="check adv-only"><input type="checkbox" class="f-repeat-month"><span data-t="repeatMonth"></span></label>
+  <label class="check adv-only"><input type="checkbox" class="f-repeat-week"><span data-t="repeatWeek"></span></label>
 </template>
 
 <!-- Окно заметки: пишем и сохраняем -->
@@ -416,6 +420,8 @@
     <button class="icon-btn close" type="button">✕</button>
   </div>
   <p class="read" id="viewText"></p>
+  <!-- Над чек-листом: сколько пунктов выполнено -->
+  <p class="view-count" id="viewCount"></p>
   <ul class="checklist" id="viewList"></ul>
 </dialog>
 
@@ -523,7 +529,9 @@ const T = {
     badFile: "Файл не подходит", happened: "Событие «{name}» наступило!", ok: "ОК", close: "Закрыть",
     adv: "Расширенные настройки",
     calendarBtn: "Календарь месяца", prevMonth: "Месяц назад", nextMonth: "Месяц вперёд",
-    addItem: "Добавить пункт чек-листа", itemPh: "Пункт"
+    addItem: "Добавить пункт чек-листа", itemPh: "Пункт",
+    repeatMonth: "Повторять каждый месяц", repeatWeek: "Повторять каждую неделю", repeatMonthOn: "Повторяется каждый месяц", repeatWeekOn: "Повторяется каждую неделю",
+    doneOf: "Выполнено: {done} из {all}"
   },
   en: {
     title: "Event countdowns", nameLabel: "Event name", dateLabel: "Event date",
@@ -553,7 +561,9 @@ const T = {
     badFile: "This file doesn't fit", happened: "The event “{name}” has arrived!", ok: "OK", close: "Close",
     adv: "Advanced settings",
     calendarBtn: "Month calendar", prevMonth: "Previous month", nextMonth: "Next month",
-    addItem: "Add checklist item", itemPh: "Item"
+    addItem: "Add checklist item", itemPh: "Item",
+    repeatMonth: "Repeat every month", repeatWeek: "Repeat every week", repeatMonthOn: "Repeats every month", repeatWeekOn: "Repeats every week",
+    doneOf: "Done: {done} of {all}"
   },
   zh: {
     title: "活动倒计时", nameLabel: "活动名称", dateLabel: "活动日期",
@@ -583,7 +593,9 @@ const T = {
     badFile: "文件不合适", happened: "活动“{name}”到了！", ok: "好", close: "关闭",
     adv: "高级设置",
     calendarBtn: "月历", prevMonth: "上个月", nextMonth: "下个月",
-    addItem: "添加清单项", itemPh: "事项"
+    addItem: "添加清单项", itemPh: "事项",
+    repeatMonth: "每月重复", repeatWeek: "每周重复", repeatMonthOn: "每月重复", repeatWeekOn: "每周重复",
+    doneOf: "已完成：{done} / {all}"
   },
   ar: {
     title: "العد التنازلي للأحداث", nameLabel: "اسم الحدث", dateLabel: "تاريخ الحدث",
@@ -613,7 +625,9 @@ const T = {
     badFile: "الملف غير مناسب", happened: "لقد حان الحدث «{name}»!", ok: "حسنًا", close: "إغلاق",
     adv: "إعدادات متقدمة",
     calendarBtn: "تقويم الشهر", prevMonth: "الشهر السابق", nextMonth: "الشهر التالي",
-    addItem: "إضافة بند إلى القائمة", itemPh: "بند"
+    addItem: "إضافة بند إلى القائمة", itemPh: "بند",
+    repeatMonth: "التكرار كل شهر", repeatWeek: "التكرار كل أسبوع", repeatMonthOn: "يتكرر كل شهر", repeatWeekOn: "يتكرر كل أسبوع",
+    doneOf: "تم: {done} من {all}"
   },
   hi: {
     title: "घटनाओं की उलटी गिनती", nameLabel: "घटना का नाम", dateLabel: "घटना की तारीख",
@@ -643,7 +657,9 @@ const T = {
     badFile: "यह फ़ाइल सही नहीं है", happened: "घटना «{name}» आ गई!", ok: "ठीक है", close: "बंद करें",
     adv: "उन्नत सेटिंग्स",
     calendarBtn: "महीने का कैलेंडर", prevMonth: "पिछला महीना", nextMonth: "अगला महीना",
-    addItem: "चेकलिस्ट में बिंदु जोड़ें", itemPh: "बिंदु"
+    addItem: "चेकलिस्ट में बिंदु जोड़ें", itemPh: "बिंदु",
+    repeatMonth: "हर महीने दोहराएँ", repeatWeek: "हर हफ़्ते दोहराएँ", repeatMonthOn: "हर महीने दोहराता है", repeatWeekOn: "हर हफ़्ते दोहराता है",
+    doneOf: "पूरा: {all} में से {done}"
   },
   es: {
     title: "Cuenta atrás de eventos", nameLabel: "Nombre del evento", dateLabel: "Fecha del evento",
@@ -673,7 +689,9 @@ const T = {
     badFile: "El archivo no sirve", happened: "¡Ha llegado el evento «{name}»!", ok: "OK", close: "Cerrar",
     adv: "Configuración avanzada",
     calendarBtn: "Calendario del mes", prevMonth: "Mes anterior", nextMonth: "Mes siguiente",
-    addItem: "Añadir punto a la lista", itemPh: "Punto"
+    addItem: "Añadir punto a la lista", itemPh: "Punto",
+    repeatMonth: "Repetir cada mes", repeatWeek: "Repetir cada semana", repeatMonthOn: "Se repite cada mes", repeatWeekOn: "Se repite cada semana",
+    doneOf: "Hecho: {done} de {all}"
   }
 };
 const MAIN_CODES = ["ru", "en", "zh", "ar", "hi", "es"];
@@ -743,6 +761,8 @@ function normalize(x) {
     emoji: EMOJIS.includes(x.emoji) ? x.emoji : "",
     cat: CATS.includes(x.cat) ? x.cat : "other",
     repeat: !!x.repeat,
+    repeatMonth: !!x.repeatMonth,
+    repeatWeek: !!x.repeatWeek,
     pinned: !!x.pinned,
     // У старых таймеров даты создания нет: проценты считаются с первого открытия
     created: typeof x.created === "number" && isFinite(x.created) ? x.created : Date.now()
@@ -891,6 +911,7 @@ function makeFields(container, before, prefix, withFmt) {
   const q = (s) => frag.querySelector(s);
   const F = {
     name: q(".f-name"), date: q(".f-date"), time: q(".f-time"), cat: q(".f-cat"), repeat: q(".f-repeat"),
+    repeatMonth: q(".f-repeat-month"), repeatWeek: q(".f-repeat-week"),
     colors: q(".colors"), emojis: q(".emojis"), calBtn: q(".cal-btn"), picker: q(".picker"),
     quick: [...frag.querySelectorAll("[data-q]")], fmtBtns: [...frag.querySelectorAll(".fmt button")],
     color: DEFAULT_COLOR, emoji: ""
@@ -940,6 +961,12 @@ function makeFields(container, before, prefix, withFmt) {
     F.date.value = showDate(isoOf(d));
   }));
 
+  // Повтор: каждый год, месяц или неделю — включена может быть только одна галочка
+  const repeats = [F.repeat, F.repeatMonth, F.repeatWeek];
+  repeats.forEach(box => box.addEventListener("change", () => {
+    if (box.checked) repeats.forEach(other => { if (other !== box) other.checked = false; });
+  }));
+
   F.fmtBtns.forEach(b => b.addEventListener("click", () => {
     state.fmt = b.dataset.fmt; store("fmt", state.fmt); applyFmt(); renderTimers();
   }));
@@ -947,8 +974,9 @@ function makeFields(container, before, prefix, withFmt) {
   F.set = (v) => {
     F.name.value = v.name; F.date.value = v.date ? showDate(v.date) : ""; F.time.value = v.time;
     F.cat.value = v.cat; F.repeat.checked = v.repeat; F.color = v.color; F.emoji = v.emoji; F.paint();
+    F.repeatMonth.checked = !!v.repeatMonth; F.repeatWeek.checked = !!v.repeatWeek;
   };
-  F.clear = () => F.set({ name: "", date: "", time: "", cat: "other", repeat: false, color: DEFAULT_COLOR, emoji: "" });
+  F.clear = () => F.set({ name: "", date: "", time: "", cat: "other", repeat: false, repeatMonth: false, repeatWeek: false, color: DEFAULT_COLOR, emoji: "" });
   // Проверяем поля: либо {error}, либо {data}
   F.read = () => {
     const tr = t();
@@ -958,7 +986,8 @@ function makeFields(container, before, prefix, withFmt) {
     if (!date) return { error: tr.errDate + fmtText() };
     const time = parseTime(F.time.value);
     if (time === null) return { error: tr.errTime };
-    return { data: { name, date, time, cat: F.cat.value, repeat: F.repeat.checked, color: F.color, emoji: F.emoji } };
+    return { data: { name, date, time, cat: F.cat.value, repeat: F.repeat.checked,
+      repeatMonth: F.repeatMonth.checked, repeatWeek: F.repeatWeek.checked, color: F.color, emoji: F.emoji } };
   };
   F.translate = () => {
     const tr = t();
@@ -1004,6 +1033,18 @@ function targetOf(timer, now) {
   const [y, m, d] = timer.date.split("-").map(Number);
   const [hh, mm] = timer.time ? timer.time.split(":").map(Number) : [0, 0];
   // 29 февраля в невисокосный год → 28 февраля
+  // Каждую неделю или каждый месяц: шагаем от первой даты, пока не окажемся в будущем
+  if (timer.repeatWeek || timer.repeatMonth) {
+    const step = (n) => {
+      const x = timer.repeatWeek ? new Date(y, m - 1, d + 7 * n) : addMonths(new Date(y, m - 1, d), n);
+      x.setHours(hh, mm);
+      return x;
+    };
+    let n = 0;
+    let target = step(n);
+    while (target <= now) target = step(++n);
+    return { target, prev: n > 0 ? step(n - 1) : null };
+  }
   const at = (year) => new Date(year, m - 1, Math.min(d, new Date(year, m, 0).getDate()), hh, mm);
   let year = y;
   let target = at(year);
@@ -1081,9 +1122,10 @@ function buildCard(timer, tr, target) {
   const when = document.createElement("p");
   when.className = "when";
   when.textContent = showDate(isoOf(target)) + (timer.time ? " " + timer.time : "");
-  if (timer.repeat) {
+  if (timer.repeat || timer.repeatMonth || timer.repeatWeek) {
     const r = document.createElement("span");
-    r.textContent = " 🔁"; r.title = tr.repeatOn;
+    r.textContent = " 🔁";
+    r.title = timer.repeatWeek ? tr.repeatWeekOn : timer.repeatMonth ? tr.repeatMonthOn : tr.repeatOn;
     when.appendChild(r);
   }
 
@@ -1279,7 +1321,7 @@ $("form").addEventListener("submit", (e) => {
   if (r.error) { $("error").textContent = r.error; return; }
   $("error").textContent = "";
   // Без «Advanced settings»: категория «Другое» и без повтора
-  if (!state.adv) { r.data.cat = "other"; r.data.repeat = false; }
+  if (!state.adv) { r.data.cat = "other"; r.data.repeat = false; r.data.repeatMonth = false; r.data.repeatWeek = false; }
   state.timers.push({ id: newId(), ...r.data, note: "", checklist: [], pinned: false, created: Date.now() });
   saveTimers();
   addF.clear();
@@ -1304,7 +1346,7 @@ $("timerSave").addEventListener("click", () => {
   const r = editF.read();
   if (r.error) { $("timerError").textContent = r.error; return; }
   // Без «Advanced settings» категория и повтор скрыты — оставляем их как были у таймера
-  if (!state.adv) { delete r.data.cat; delete r.data.repeat; }
+  if (!state.adv) { delete r.data.cat; delete r.data.repeat; delete r.data.repeatMonth; delete r.data.repeatWeek; }
   Object.assign(timer, r.data);   // заметка, закрепление и дата создания остаются
   saveTimers(); renderTimers();
   $("timerDlg").close();
@@ -1387,11 +1429,36 @@ $("saveBtn").addEventListener("click", () => {
   }
   $("editDlg").close();
 });
+// Текст заметки: адреса становятся ссылками <a>, всё остальное — простой текст.
+// Точку или запятую сразу после адреса в ссылку не берём.
+function noteWithLinks(text) {
+  const frag = document.createDocumentFragment();
+  let last = 0;
+  for (const found of text.matchAll(/https?:\/\/[^\s<>"]*[^\s<>".,!?;:)»]/g)) {
+    frag.append(text.slice(last, found.index));
+    const a = document.createElement("a");
+    a.href = found[0]; a.textContent = found[0];
+    // Открываем в новой вкладке, чтобы таймеры остались открытыми
+    a.target = "_blank"; a.rel = "noopener";
+    frag.append(a);
+    last = found.index + found[0].length;
+  }
+  frag.append(text.slice(last));
+  return frag;
+}
 function openView(id) {
   const timer = findTimer(id);
   $("viewTitle").textContent = t().note + ": " + timer.name;
-  $("viewText").textContent = timer.note;
+  // Адреса http:// и https:// в заметке — нажимаемые ссылки
+  $("viewText").replaceChildren(noteWithLinks(timer.note));
   $("viewText").hidden = !timer.note;
+  // Над чек-листом: «Выполнено: 3 из 5». Нет чек-листа — нет и строки
+  const paintCount = () => {
+    const done = timer.checklist.filter(item => item.done).length;
+    $("viewCount").textContent = t().doneOf.replace("{done}", done).replace("{all}", timer.checklist.length);
+  };
+  paintCount();
+  $("viewCount").hidden = !timer.checklist.length;
   // Чек-лист: текст только читать, а галочки ставить и убирать можно — сохраняется сразу
   $("viewList").replaceChildren(...timer.checklist.map(item => {
     const li = document.createElement("li");
@@ -1404,6 +1471,7 @@ function openView(id) {
     box.addEventListener("change", () => {
       item.done = box.checked;
       span.classList.toggle("done", box.checked);
+      paintCount();
       saveTimers();
     });
     // Обёртка нужна, чтобы текст оставался строкой и линия шла по каждой строке
@@ -1422,6 +1490,16 @@ let calYear = 0, calMonth = 0;   // какой месяц открыт (меся
 function timersOnDay(y, m, d) {
   return state.timers.filter(timer => {
     const [ty, tm, td] = timer.date.split("-").map(Number);
+    // Каждую неделю: с первой даты прошло целое число недель
+    if (timer.repeatWeek) {
+      const days = (Date.UTC(y, m, d) - Date.UTC(ty, tm - 1, td)) / 86400000;
+      return days >= 0 && days % 7 === 0;
+    }
+    // Каждый месяц: тот же день (31-е в коротком месяце → последний день), начиная со своего месяца
+    if (timer.repeatMonth) {
+      const day = Math.min(td, new Date(y, m + 1, 0).getDate());
+      return y * 12 + m >= ty * 12 + tm - 1 && day === d;
+    }
     if (tm !== m + 1) return false;
     // 29 февраля в невисокосный год → 28 февраля
     const day = Math.min(td, new Date(y, m + 1, 0).getDate());
