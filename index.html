@@ -153,6 +153,8 @@
   }
   /* Цветная полоска слева — только если у таймера выбран цвет */
   .timer.colored { border-inline-start: 5px solid var(--c); }
+  /* До события меньше 24 часов — рамка подсвечена */
+  .timer.soon { border-color: #f59e0b; box-shadow: 0 0 0 2px #f59e0b, 0 0 12px rgba(245, 158, 11, 0.6); }
   .top { display: flex; align-items: flex-start; gap: 8px; }
   .top h2 { flex: 1; min-width: 0; font-size: 1.15rem; margin: 0; }
   .title-btn {
@@ -519,7 +521,7 @@ const T = {
     emojiLabel: "Эмодзи", catLabel: "Категория", all: "Все",
     cats: { study: "Учёба", holiday: "Праздники", games: "Игры", other: "Другое" },
     repeat: "Повторять каждый год", repeatOn: "Повторяется каждый год",
-    edit: "Изменить", editTitle: "Изменить таймер", cancel: "Отмена",
+    edit: "Изменить", copy: "Копия", editTitle: "Изменить таймер", cancel: "Отмена",
     confirmDel: "Точно удалить «{name}»?",
     search: "Поиск по названию", sortDate: "По дате", sortName: "По названию", sortCreated: "По дате создания",
     compact: "Компактный вид", pin: "Закрепить", unpin: "Открепить",
@@ -551,7 +553,7 @@ const T = {
     emojiLabel: "Emoji", catLabel: "Category", all: "All",
     cats: { study: "School", holiday: "Holidays", games: "Games", other: "Other" },
     repeat: "Repeat every year", repeatOn: "Repeats every year",
-    edit: "Edit", editTitle: "Edit timer", cancel: "Cancel",
+    edit: "Edit", copy: "Copy", editTitle: "Edit timer", cancel: "Cancel",
     confirmDel: "Really delete “{name}”?",
     search: "Search by name", sortDate: "By date", sortName: "By name", sortCreated: "By creation date",
     compact: "Compact view", pin: "Pin", unpin: "Unpin",
@@ -583,7 +585,7 @@ const T = {
     emojiLabel: "表情", catLabel: "类别", all: "全部",
     cats: { study: "学习", holiday: "节日", games: "游戏", other: "其他" },
     repeat: "每年重复", repeatOn: "每年重复",
-    edit: "编辑", editTitle: "编辑计时器", cancel: "取消",
+    edit: "编辑", copy: "复制", editTitle: "编辑计时器", cancel: "取消",
     confirmDel: "确定要删除“{name}”吗？",
     search: "按名称搜索", sortDate: "按日期", sortName: "按名称", sortCreated: "按创建时间",
     compact: "紧凑视图", pin: "置顶", unpin: "取消置顶",
@@ -615,7 +617,7 @@ const T = {
     emojiLabel: "رمز تعبيري", catLabel: "الفئة", all: "الكل",
     cats: { study: "الدراسة", holiday: "العطلات", games: "الألعاب", other: "أخرى" },
     repeat: "التكرار كل عام", repeatOn: "يتكرر كل عام",
-    edit: "تعديل", editTitle: "تعديل المؤقت", cancel: "إلغاء",
+    edit: "تعديل", copy: "نسخة", editTitle: "تعديل المؤقت", cancel: "إلغاء",
     confirmDel: "هل تريد حذف «{name}» حقًا؟",
     search: "البحث بالاسم", sortDate: "حسب التاريخ", sortName: "حسب الاسم", sortCreated: "حسب تاريخ الإنشاء",
     compact: "عرض مضغوط", pin: "تثبيت", unpin: "إلغاء التثبيت",
@@ -647,7 +649,7 @@ const T = {
     emojiLabel: "इमोजी", catLabel: "श्रेणी", all: "सभी",
     cats: { study: "पढ़ाई", holiday: "त्योहार", games: "खेल", other: "अन्य" },
     repeat: "हर साल दोहराएँ", repeatOn: "हर साल दोहराता है",
-    edit: "बदलें", editTitle: "टाइमर बदलें", cancel: "रद्द करें",
+    edit: "बदलें", copy: "कॉपी", editTitle: "टाइमर बदलें", cancel: "रद्द करें",
     confirmDel: "क्या सच में «{name}» हटाना है?",
     search: "नाम से खोजें", sortDate: "तारीख से", sortName: "नाम से", sortCreated: "बनाने की तारीख से",
     compact: "छोटा दृश्य", pin: "पिन करें", unpin: "पिन हटाएँ",
@@ -679,7 +681,7 @@ const T = {
     emojiLabel: "Emoji", catLabel: "Categoría", all: "Todos",
     cats: { study: "Estudios", holiday: "Fiestas", games: "Juegos", other: "Otros" },
     repeat: "Repetir cada año", repeatOn: "Se repite cada año",
-    edit: "Editar", editTitle: "Editar temporizador", cancel: "Cancelar",
+    edit: "Editar", copy: "Copiar", editTitle: "Editar temporizador", cancel: "Cancelar",
     confirmDel: "¿Seguro que quieres eliminar «{name}»?",
     search: "Buscar por nombre", sortDate: "Por fecha", sortName: "Por nombre", sortCreated: "Por fecha de creación",
     compact: "Vista compacta", pin: "Fijar", unpin: "Desfijar",
@@ -1153,6 +1155,17 @@ function buildCard(timer, tr, target) {
   edit.addEventListener("click", () => openTimerEdit(timer.id));
   actions.appendChild(edit);
 
+  // Копия: такой же таймер с новым id. structuredClone копирует и чек-лист,
+  // чтобы галочка в копии не ставилась в оригинале
+  const copy = document.createElement("button");
+  copy.type = "button"; copy.className = "btn-grey"; copy.textContent = tr.copy;
+  copy.addEventListener("click", () => {
+    state.timers.push({ ...structuredClone(timer), id: newId(), created: Date.now() });
+    saveTimers();
+    renderTimers();
+  });
+  actions.appendChild(copy);
+
   const del = document.createElement("button");
   del.type = "button"; del.className = "btn-red"; del.textContent = tr.del;
   del.addEventListener("click", () => openConfirm(timer.id));
@@ -1199,6 +1212,8 @@ function updateEl(el, timer, now) {
   const parts = future ? diffParts(now, target) : diffParts(target, now);
   const first = firstNonZero(parts);
   el.classList.toggle("past", !future);
+  // Меньше 24 часов до события — подсветка рамки
+  el.classList.toggle("soon", future && target - now < 86400000);
 
   const units = el.querySelector(".units");
   if (units) [...units.children].forEach((cell, i) => {
