@@ -276,6 +276,20 @@
   #big .units span { font-size: .9rem; }
   #big .progress { max-width: 40rem; margin: 24px auto 0; }
 
+  /* ---------- Строка «Таймер удалён» с кнопкой «Вернуть» (внизу, 10 секунд) ---------- */
+  /* Плашки друг над другом: самая старая внизу, новые выше и полупрозрачные */
+  .undo-stack {
+    position: fixed; inset-inline-start: 16px; inset-inline-end: 76px; bottom: 16px; max-width: 36rem; z-index: 30;
+    display: flex; flex-direction: column-reverse; gap: 8px; pointer-events: none;
+  }
+  .undo-bar {
+    pointer-events: auto; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, .2);
+  }
+  .undo-bar.faded { opacity: .6; }
+  .undo-text { min-width: 0; overflow-wrap: anywhere; }
+
   /* ---------- Цвет страницы (справа снизу) ---------- */
   #colorBtn { position: fixed; right: 16px; bottom: 16px; border-radius: 50%; padding: 12px; z-index: 20; }
   #palette {
@@ -494,6 +508,9 @@
   <div id="bigBody"></div>
 </div>
 
+<!-- Внизу: «Таймер удалён» и кнопка «Вернуть», исчезает сама через 10 секунд -->
+<div class="undo-stack" id="undoStack" role="status"></div>
+
 <!-- Справа снизу: цвет страницы -->
 <button class="icon-btn" id="colorBtn" type="button">
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18c1 0 1.5-.8 1.5-1.5 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-.8.7-1.5 1.5-1.5H16a5 5 0 0 0 5-5c0-4.4-4-7.8-9-7.8z"/><circle cx="7.5" cy="10.5" r="1"/><circle cx="12" cy="7.5" r="1"/><circle cx="16.5" cy="10.5" r="1"/></svg>
@@ -533,7 +550,8 @@ const T = {
     calendarBtn: "Календарь месяца", prevMonth: "Месяц назад", nextMonth: "Месяц вперёд",
     addItem: "Добавить пункт чек-листа", itemPh: "Пункт",
     repeatMonth: "Повторять каждый месяц", repeatWeek: "Повторять каждую неделю", repeatMonthOn: "Повторяется каждый месяц", repeatWeekOn: "Повторяется каждую неделю",
-    doneOf: "Выполнено: {done} из {all}"
+    doneOf: "Выполнено: {done} из {all}",
+    deleted: "Таймер «{name}» удалён", undo: "Вернуть"
   },
   en: {
     title: "Event countdowns", nameLabel: "Event name", dateLabel: "Event date",
@@ -565,7 +583,8 @@ const T = {
     calendarBtn: "Month calendar", prevMonth: "Previous month", nextMonth: "Next month",
     addItem: "Add checklist item", itemPh: "Item",
     repeatMonth: "Repeat every month", repeatWeek: "Repeat every week", repeatMonthOn: "Repeats every month", repeatWeekOn: "Repeats every week",
-    doneOf: "Done: {done} of {all}"
+    doneOf: "Done: {done} of {all}",
+    deleted: "Timer “{name}” deleted", undo: "Undo"
   },
   zh: {
     title: "活动倒计时", nameLabel: "活动名称", dateLabel: "活动日期",
@@ -597,7 +616,8 @@ const T = {
     calendarBtn: "月历", prevMonth: "上个月", nextMonth: "下个月",
     addItem: "添加清单项", itemPh: "事项",
     repeatMonth: "每月重复", repeatWeek: "每周重复", repeatMonthOn: "每月重复", repeatWeekOn: "每周重复",
-    doneOf: "已完成：{done} / {all}"
+    doneOf: "已完成：{done} / {all}",
+    deleted: "计时器“{name}”已删除", undo: "撤销"
   },
   ar: {
     title: "العد التنازلي للأحداث", nameLabel: "اسم الحدث", dateLabel: "تاريخ الحدث",
@@ -629,7 +649,8 @@ const T = {
     calendarBtn: "تقويم الشهر", prevMonth: "الشهر السابق", nextMonth: "الشهر التالي",
     addItem: "إضافة بند إلى القائمة", itemPh: "بند",
     repeatMonth: "التكرار كل شهر", repeatWeek: "التكرار كل أسبوع", repeatMonthOn: "يتكرر كل شهر", repeatWeekOn: "يتكرر كل أسبوع",
-    doneOf: "تم: {done} من {all}"
+    doneOf: "تم: {done} من {all}",
+    deleted: "تم حذف المؤقت «{name}»", undo: "تراجع"
   },
   hi: {
     title: "घटनाओं की उलटी गिनती", nameLabel: "घटना का नाम", dateLabel: "घटना की तारीख",
@@ -661,7 +682,8 @@ const T = {
     calendarBtn: "महीने का कैलेंडर", prevMonth: "पिछला महीना", nextMonth: "अगला महीना",
     addItem: "चेकलिस्ट में बिंदु जोड़ें", itemPh: "बिंदु",
     repeatMonth: "हर महीने दोहराएँ", repeatWeek: "हर हफ़्ते दोहराएँ", repeatMonthOn: "हर महीने दोहराता है", repeatWeekOn: "हर हफ़्ते दोहराता है",
-    doneOf: "पूरा: {all} में से {done}"
+    doneOf: "पूरा: {all} में से {done}",
+    deleted: "टाइमर «{name}» हटाया गया", undo: "वापस लाएँ"
   },
   es: {
     title: "Cuenta atrás de eventos", nameLabel: "Nombre del evento", dateLabel: "Fecha del evento",
@@ -693,7 +715,8 @@ const T = {
     calendarBtn: "Calendario del mes", prevMonth: "Mes anterior", nextMonth: "Mes siguiente",
     addItem: "Añadir punto a la lista", itemPh: "Punto",
     repeatMonth: "Repetir cada mes", repeatWeek: "Repetir cada semana", repeatMonthOn: "Se repite cada mes", repeatWeekOn: "Se repite cada semana",
-    doneOf: "Hecho: {done} de {all}"
+    doneOf: "Hecho: {done} de {all}",
+    deleted: "Temporizador «{name}» eliminado", undo: "Deshacer"
   }
 };
 const MAIN_CODES = ["ru", "en", "zh", "ar", "hi", "es"];
@@ -814,6 +837,7 @@ function applyLang() {
   $("calNext").title = tr.nextMonth;  $("calNext").setAttribute("aria-label", tr.nextMonth);
   document.querySelectorAll(".codes button").forEach(b => b.classList.toggle("on", b.dataset.code === state.lang));
   addF.translate(); editF.translate();
+  renderUndo();
   renderPalette();
   renderTimers();
 }
@@ -1378,10 +1402,50 @@ function openConfirm(id) {
   $("confirmDlg").showModal();
 }
 $("confirmYes").addEventListener("click", () => {
+  const gone = findTimer(deletingId);
+  const index = state.timers.indexOf(gone);
   state.timers = state.timers.filter(x => x.id !== deletingId);
   saveTimers(); renderTimers();
   $("confirmDlg").close();
+  if (gone) showUndo(gone, index);
 });
+
+/* ===== «Таймер удалён» и «Вернуть»: 10 секунд, потом таймер удалён насовсем ===== */
+let undoItems = [];   // удалённые таймеры с плашками «Вернуть»: старые первыми, у каждого свой таймер на 10 секунд
+function renderUndo() {
+  // Первая плашка (самая старая) обычная и стоит внизу, остальные выше и полупрозрачные
+  $("undoStack").replaceChildren(...undoItems.map((item, i) => {
+    const bar = document.createElement("div");
+    bar.className = "undo-bar" + (i > 0 ? " faded" : "");
+    const text = document.createElement("span");
+    text.className = "undo-text";
+    text.textContent = t().deleted.replace("{name}", item.timer.name);
+    const btn = document.createElement("button");
+    btn.type = "button"; btn.className = "btn-blue"; btn.textContent = t().undo;
+    btn.addEventListener("click", () => restoreUndo(item));
+    bar.append(text, btn);
+    return bar;
+  }));
+  // Пока плашки на экране, страница прокручивается выше них: кнопки карточек не прячутся под плашками
+  document.body.style.paddingBottom = undoItems.length ? Math.max(72, $("undoStack").offsetHeight + 32) + "px" : "";
+}
+function showUndo(timer, index) {
+  const item = { timer, index };
+  item.timeout = setTimeout(() => dropUndo(item), 10000);
+  undoItems.push(item);
+  renderUndo();
+}
+function dropUndo(item) {
+  clearTimeout(item.timeout);
+  undoItems = undoItems.filter(x => x !== item);
+  renderUndo();
+}
+function restoreUndo(item) {
+  // Таймер возвращается целиком: название, дата, заметка и чек-лист уже лежат в нём
+  if (!findTimer(item.timer.id)) state.timers.splice(Math.min(item.index, state.timers.length), 0, item.timer);
+  saveTimers(); renderTimers();
+  dropUndo(item);
+}
 $("confirmNo").addEventListener("click", () => $("confirmDlg").close());
 
 /* ===== Заметка: «+» и глаз ===== */
